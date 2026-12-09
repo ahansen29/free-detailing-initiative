@@ -1,11 +1,16 @@
 # Security headers for every page, applied by Cloudflare Pages.
 # Content-Security-Policy says where the browser may load things from:
 #   - fonts from Google Fonts
-#   - video players from YouTube (no-cookie) and TikTok
+#   - video thumbnails from YouTube's image server (i.ytimg.com)
+#   - video players from YouTube (no-cookie) and TikTok (only after someone taps play)
 #   - Cloudflare Turnstile (spam check on the nomination form)
 # If you add a new outside service and it doesn't load, it probably needs adding here.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://challenges.cloudflare.com; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://challenges.cloudflare.com; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Built JS/CSS have a fingerprint in their name, so phones can keep them for a year.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
