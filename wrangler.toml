@@ -1,0 +1,5 @@
+# Cloudflare Pages config, used by `npx wrangler pages dev` and by Pages deploys.
+# No secrets in this file! Secrets go in .dev.vars (local) and the Pages dashboard (live).
+name = "freedetailguy"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "./public"

@@ -1,0 +1,573 @@
+/* =========================================================
+   Free Detail Guy — one stylesheet for the whole site.
+   Built on the Free Detail Guy design system ("Sunny day"):
+   warm foam background, ink text, five journey colors, and
+   the "sticker" look (2px ink outline + hard ink shadow).
+
+   Phone-first: base styles are for small screens; the
+   @media (min-width: ...) blocks add layout for bigger ones.
+   ========================================================= */
+
+/* ---------- Design tokens (copied from the design system) ---------- */
+:root {
+  /* Ground + text */
+  --foam: #FFF8EE;         /* page background */
+  --foam-raised: #FFFFFF;  /* cards, inputs */
+  --foam-sunk: #F6EADB;    /* alternate bands, placeholders */
+  --ink: #1E1B3A;          /* all text, outlines, shadows (15.6:1 on foam) */
+  --ink-muted: #5A5670;    /* secondary text (6.6:1 on foam) */
+  --line-soft: #E6D9C6;    /* hairlines inside cards, never control borders */
+  --danger: #D7263D;       /* form errors only */
+
+  /* The journey: five stops, five colors.
+     Fill = big shapes with ink text on top. -ink = colored text on foam. -soft = section/card tint. */
+  --bubblegum: #FF5D8F;  --bubblegum-ink: #C2185B;  --bubblegum-soft: #FFE1EA;  /* 01 Nominate */
+  --sunshine:  #FFC93C;  --sunshine-ink:  #8A5A00;  --sunshine-soft:  #FFF1C7;  /* 02 Picked */
+  --sky:       #38B6FF;  --sky-ink:       #0B6AA8;  --sky-soft:       #DDF2FF;  /* 03 Drop-off */
+  --mint:      #26C99A;  --mint-ink:      #0B7A5A;  --mint-soft:      #D6F7EC;  /* 04 The Detail */
+  --grape:     #9478FF;  --grape-ink:     #5B3FD6;  --grape-soft:     #ECE6FF;  /* 05 The Reveal (keep it special) */
+
+  /* Build stage UI from these aliases so a stop can change color in one place */
+  --stage-1: var(--bubblegum);
+  --stage-2: var(--sunshine);
+  --stage-3: var(--sky);
+  --stage-4: var(--mint);
+  --stage-5: var(--grape);
+
+  /* Type */
+  --font-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+  --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Spacing */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-24: 96px;
+
+  /* Radius */
+  --radius-sm: 10px;   /* inputs */
+  --radius-md: 16px;   /* buttons, photos */
+  --radius-lg: 28px;   /* cards, panels */
+  --radius-pill: 999px;
+
+  /* Sticker shadows: hard and offset, never blurred */
+  --sticker-sm: 0 3px 0 0 var(--ink);
+  --sticker: 0 5px 0 0 var(--ink);
+  --sticker-lift: 0 8px 0 0 var(--ink);
+  --stroke-sticker: 2px;
+  --stroke-road: 6px;
+
+  --wrap: 68rem;  /* max content width */
+  --tap: 44px;    /* minimum tap-target size */
+
+  color-scheme: light;
+}
+
+/* Stage color hooks: add .s1 … .s5 to an element and it picks up that stop's colors */
+.s1 { --st: var(--stage-1); --st-ink: var(--bubblegum-ink); --st-soft: var(--bubblegum-soft); }
+.s2 { --st: var(--stage-2); --st-ink: var(--sunshine-ink);  --st-soft: var(--sunshine-soft); }
+.s3 { --st: var(--stage-3); --st-ink: var(--sky-ink);       --st-soft: var(--sky-soft); }
+.s4 { --st: var(--stage-4); --st-ink: var(--mint-ink);      --st-soft: var(--mint-soft); }
+.s5 { --st: var(--stage-5); --st-ink: var(--grape-ink);     --st-soft: var(--grape-soft); }
+
+/* ---------- Basics ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--foam);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+}
+
+img, iframe { max-width: 100%; display: block; }
+
+/* Display type (Bricolage Grotesque 800). Sizes shrink on phones. */
+h1, h2, .display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  margin: 0 0 var(--space-4);
+}
+h1 { font-size: clamp(44px, 11vw, 72px); line-height: 1; letter-spacing: -0.02em; }
+h2 { font-size: clamp(34px, 8vw, 48px); line-height: 1.08; letter-spacing: -0.015em; }
+h3 { font-family: var(--font-sans); font-size: 22px; line-height: 28px; font-weight: 800; margin: 0 0 var(--space-2); }
+.title { font-family: var(--font-display); font-size: clamp(26px, 6vw, 32px); line-height: 1.12; letter-spacing: -0.01em; }
+p { margin: 0 0 var(--space-4); }
+.lead { font-size: 19px; line-height: 30px; max-width: 38rem; }
+.muted { color: var(--ink-muted); }
+.caption { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-muted); }
+
+/* Uppercase label style: badges, field labels, eyebrows */
+.label, .eyebrow {
+  font-size: 13px; line-height: 16px; font-weight: 800;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.eyebrow { display: block; margin-bottom: var(--space-3); color: var(--ink-muted); }
+
+a { color: var(--bubblegum-ink); text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 600; }
+a:hover { color: var(--ink); }
+
+/* Keyboard focus: 3px sky-ink ring with a 2px gap, on everything */
+:focus-visible {
+  outline: 3px solid var(--sky-ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Sunshine "swipe" highlight behind a key word in a headline */
+.swipe {
+  background: linear-gradient(transparent 12%, var(--sunshine) 12%, var(--sunshine) 92%, transparent 92%);
+  padding: 0 0.12em;
+  margin: 0 -0.04em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Content width + side gutters (16px minimum on phones) */
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding-inline: max(var(--space-4), 4vw);
+}
+.narrow { max-width: 44rem; }
+
+/* Sections breathe: 96px top/bottom on big screens, a bit less on phones */
+.section { padding-block: clamp(56px, 12vw, var(--space-24)); }
+.section--sunk { background: var(--foam-sunk); }
+.tint-1 { background: var(--bubblegum-soft); }
+.tint-2 { background: var(--sunshine-soft); }
+.tint-3 { background: var(--sky-soft); }
+.tint-4 { background: var(--mint-soft); }
+.tint-5 { background: var(--grape-soft); }
+
+/* Hidden visually but still read by screen readers */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Skip link ---------- */
+.skip-link {
+  position: absolute; left: var(--space-4); top: -5rem; z-index: 10;
+  background: var(--sunshine); color: var(--ink);
+  border: var(--stroke-sticker) solid var(--ink);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4); font-weight: 800;
+}
+.skip-link:focus { top: var(--space-4); }
+
+/* ---------- Header + nav ---------- */
+.site-header {
+  background: var(--foam);
+  border-bottom: var(--stroke-sticker) solid var(--ink);
+  padding-block: var(--space-3);
+}
+.header-inner {
+  display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+}
+/* Logo: the one-line wordmark (min width 140px, per the design system) */
+.brand { display: inline-flex; align-items: center; min-height: var(--tap); }
+.brand img { width: 170px; height: auto; }
+.nav-list {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: var(--space-1);   /* wraps onto 2 rows on phones, no JS */
+}
+.nav-list a {
+  display: inline-flex; align-items: center;
+  min-height: var(--tap); padding: 0 var(--space-3);
+  border: var(--stroke-sticker) solid transparent;
+  border-radius: var(--radius-pill);
+  color: var(--ink); text-decoration: none; font-weight: 800;
+}
+.nav-list a:hover { border-color: var(--ink); }
+.nav-list a[aria-current="page"] { background: var(--sunshine); border-color: var(--ink); }
+.nav-list .nav-cta { background: var(--stage-1); border-color: var(--ink); box-shadow: var(--sticker-sm); }
+.nav-list .nav-cta[aria-current="page"] { background: var(--stage-1); }
+
+/* ---------- Buttons (sticker style) ----------
+   Primary = bubblegum fill. Secondary = white. Text is always ink. */
+.btn {
+  --st: var(--stage-1);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 52px; padding: 0 var(--space-6);
+  border: var(--stroke-sticker) solid var(--ink);
+  border-radius: var(--radius-md);
+  background: var(--st); color: var(--ink);
+  box-shadow: var(--sticker);
+  font: 800 17px/20px var(--font-sans);
+  text-decoration: none; cursor: pointer;
+  transition: transform .15s cubic-bezier(.3,1.6,.6,1), box-shadow .15s;
+}
+.btn:hover { color: var(--ink); transform: translateY(-3px); box-shadow: var(--sticker-lift); }
+.btn:active { transform: translateY(2px); box-shadow: var(--sticker-sm); }
+.btn--secondary { background: var(--foam-raised); }
+.btn[disabled] {
+  background: var(--foam-sunk); color: var(--ink-muted); border-color: var(--ink-muted);
+  box-shadow: none; transform: none; cursor: wait;
+}
+.btn-row { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-8); }
+@media (max-width: 30rem) { .btn-row .btn { flex: 1 1 100%; } }
+
+/* ---------- Hero ---------- */
+.hero { padding-block: clamp(48px, 10vw, 88px) clamp(48px, 10vw, 80px); }
+.hero-grid { display: grid; gap: var(--space-8); align-items: center; }
+@media (min-width: 56rem) { .hero-grid { grid-template-columns: 1.3fr 1fr; } }
+/* Photo spot: EDIT — replace the placeholder with a photo of you in the garage */
+.hero-photo {
+  aspect-ratio: 4 / 5;
+  border: var(--stroke-sticker) solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--sticker);
+  background: var(--sunshine-soft);
+  overflow: hidden;
+  display: grid; place-items: center;
+  text-align: center; padding: var(--space-6);
+  max-width: 420px; width: 100%; justify-self: center;
+}
+.hero-photo img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 56rem) { .hero-photo { aspect-ratio: 4 / 3; } }  /* shorter on phones */
+.hero .badge { margin-bottom: var(--space-4); }
+
+/* ---------- Stage badge ---------- */
+.badge {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  height: 32px; padding: 0 var(--space-3) 0 var(--space-1);
+  border: var(--stroke-sticker) solid var(--ink); border-radius: var(--radius-pill);
+  background: var(--st); color: var(--ink); box-shadow: var(--sticker-sm);
+  font-size: 13px; line-height: 16px; font-weight: 800; letter-spacing: .08em;
+  text-transform: uppercase; white-space: nowrap;
+}
+.badge-num {
+  display: inline-grid; place-items: center;
+  height: 22px; min-width: 22px; padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--ink); color: var(--foam);
+  font-size: 11px; letter-spacing: 0;
+}
+
+/* ---------- Journey map: the five-stop road ---------- */
+.journey {
+  list-style: none; margin: var(--space-8) 0 0; padding: var(--space-6) 0;
+  display: grid; gap: var(--space-4);
+  position: relative;
+}
+/* the dashed road line (vertical on phones) */
+.journey::before {
+  content: ""; position: absolute;
+  left: 25px; top: var(--space-6); bottom: var(--space-6);
+  border-left: var(--stroke-road) dashed var(--ink);
+}
+.stop { position: relative; display: flex; align-items: center; gap: var(--space-3); }
+.stop-dot {
+  flex: none; position: relative; z-index: 1;
+  display: grid; place-items: center;
+  width: 56px; height: 56px;
+  border: var(--stroke-sticker) solid var(--ink); border-radius: var(--radius-pill);
+  background: var(--st); color: var(--ink);
+  box-shadow: var(--sticker);
+  font-family: var(--font-display); font-weight: 800; font-size: 20px;
+}
+.stop-text { display: grid; gap: 2px; }
+.stop-name { font-weight: 800; font-size: 16px; line-height: 20px; }
+.stop-blurb { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+/* "not yet" stops (used on the thank-you screen) */
+.stop.is-next .stop-dot { background: var(--foam-raised); color: var(--ink-muted); border-style: dashed; box-shadow: none; }
+.stop.is-next .stop-name { color: var(--ink-muted); }
+@media (min-width: 48rem) {
+  .journey { grid-template-columns: repeat(5, 1fr); gap: 0; }
+  .journey::before { left: 10%; right: 10%; bottom: auto; top: calc(var(--space-6) + 25px); border-left: 0; border-top: var(--stroke-road) dashed var(--ink); }
+  .stop { flex-direction: column; text-align: center; padding: 0 var(--space-2); }
+  .stop-blurb { max-width: 150px; }
+}
+
+/* ---------- Big quote ("Why I do it") ---------- */
+.quote {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(32px, 7.5vw, 48px); line-height: 1.1; letter-spacing: -0.015em;
+  margin: 0 0 var(--space-8);
+}
+
+/* ---------- Cards ---------- */
+.grid { display: grid; gap: var(--space-8); }
+@media (min-width: 48rem) {
+  .grid--2 { grid-template-columns: repeat(2, 1fr); }
+  .grid--3 { grid-template-columns: repeat(3, 1fr); }
+}
+.card {
+  border: var(--stroke-sticker) solid var(--ink);
+  border-radius: var(--radius-lg);
+  background: var(--foam-raised);
+  box-shadow: var(--sticker);
+  padding: var(--space-6);
+}
+.card > :last-child { margin-bottom: 0; }
+
+/* ---------- Episodes (gallery + home) ---------- */
+.episode {
+  border: var(--stroke-sticker) solid var(--ink);
+  border-radius: var(--radius-lg);
+  background: var(--foam-raised);
+  box-shadow: var(--sticker);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.episode-body { padding: var(--space-6); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+.episode-body > * { margin: 0; }
+.episode-media { padding: 0 var(--space-6) var(--space-6); display: grid; gap: var(--space-6); }
+
+/* Vertical video frame (Shorts / TikTok are 9:16) */
+.video-frame {
+  width: 100%; max-width: 340px; margin-inline: auto;
+  aspect-ratio: 9 / 16;
+  border: var(--stroke-sticker) solid var(--ink);
+  border-radius: var(--radius-md);
+  background: var(--grape-soft);
+  overflow: hidden;
+}
+.video-frame iframe { width: 100%; height: 100%; border: 0; }
+.video-frame--tiktok { aspect-ratio: 325 / 740; }  /* TikTok's player is a bit taller */
+.video-frame--empty { aspect-ratio: auto; max-width: none; }
+.video-placeholder {
+  display: grid; place-items: center; text-align: center;
+  min-height: 7rem; height: 100%; padding: var(--space-4);
+  font-weight: 800; color: var(--ink);
+}
+
+/* Before/after slider: drag (or use arrow keys) to compare */
+.ba { margin: 0; }
+.ba-frame {
+  --pos: 50%;
+  position: relative; aspect-ratio: 4 / 3;
+  border: var(--stroke-sticker) solid var(--ink);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--foam-sunk);
+}
+.ba-layer { position: absolute; inset: 0; }
+.ba-layer img { width: 100%; height: 100%; object-fit: cover; }
+.ba-before { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.ba-handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 4px; margin-left: -2px; background: var(--ink); pointer-events: none; }
+.ba-handle::after {
+  content: "\2194"; position: absolute; top: 50%; left: 50%;
+  width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  display: grid; place-items: center;
+  border: var(--stroke-sticker) solid var(--ink); border-radius: var(--radius-pill);
+  background: var(--sunshine); color: var(--ink);
+  font-weight: 800; font-size: 20px; box-shadow: var(--sticker-sm);
+}
+.ba-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.ba-frame:has(.ba-range:focus-visible) { outline: 3px solid var(--sky-ink); outline-offset: 3px; }
+.ba-tag {
+  position: absolute; top: var(--space-3);
+  padding: 4px var(--space-2);
+  border: var(--stroke-sticker) solid var(--ink); border-radius: var(--radius-pill);
+  background: var(--foam-raised);
+  font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  pointer-events: none;
+}
+.ba-tag--before { left: var(--space-3); }
+.ba-tag--after { right: var(--space-3); background: var(--mint); }
+
+/* ---------- Home portfolio ---------- */
+.featured { max-width: 40rem; margin-bottom: var(--space-12); }
+.featured .ba-frame { box-shadow: var(--sticker); border-radius: var(--radius-lg); }
+.featured .caption { margin-top: var(--space-3); }
+
+/* Story card: one car, one person, one short story */
+.story-card {
+  border: var(--stroke-sticker) solid var(--ink);
+  border-radius: var(--radius-lg);
+  background: var(--st-soft);
+  box-shadow: var(--sticker);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.story-photo {
+  width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+  border-bottom: var(--stroke-sticker) solid var(--ink);
+}
+.story-body { padding: var(--space-6); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+.story-body > * { margin: 0; }
+
+/* Video row: tall cards that scroll sideways on phones */
+.video-row {
+  display: flex; gap: var(--space-6);
+  overflow-x: auto; scroll-snap-type: x mandatory;
+  padding: var(--space-2) max(var(--space-4), 4vw) var(--space-6);
+  max-width: var(--wrap); margin: var(--space-8) auto 0;
+}
+.video-row:focus-visible { outline-offset: -3px; }
+.video-card {
+  flex: none; width: 220px; scroll-snap-align: start;
+  display: flex; flex-direction: column;
+  color: var(--ink); text-decoration: none;
+  border: var(--stroke-sticker) solid var(--ink);
+  border-radius: var(--radius-lg);
+  background: var(--foam-raised);
+  box-shadow: var(--sticker);
+  overflow: hidden;
+  transition: transform .15s cubic-bezier(.3,1.6,.6,1), box-shadow .15s;
+}
+a.video-card:hover { color: var(--ink); transform: translateY(-3px) rotate(-1deg); box-shadow: var(--sticker-lift); }
+.video-thumb {
+  position: relative; aspect-ratio: 9 / 16;
+  background: var(--grape-soft);
+  border-bottom: var(--stroke-sticker) solid var(--ink);
+  overflow: hidden;
+}
+.video-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.video-play {
+  position: absolute; top: 50%; left: 50%;
+  width: 60px; height: 60px; margin: -30px 0 0 -30px; padding-left: 4px;
+  display: grid; place-items: center;
+  border: var(--stroke-sticker) solid var(--ink); border-radius: var(--radius-pill);
+  background: var(--sunshine); color: var(--ink);
+  font-size: 22px; box-shadow: var(--sticker-sm);
+}
+.video-platform {
+  position: absolute; top: var(--space-3); left: var(--space-3);
+  padding: 3px var(--space-2);
+  border: var(--stroke-sticker) solid var(--ink); border-radius: var(--radius-pill);
+  background: var(--foam-raised);
+  font-size: 11px; line-height: 14px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+}
+.video-body { padding: var(--space-4); display: grid; gap: var(--space-1); }
+.video-body h3 { font-size: 17px; line-height: 22px; margin: 0; }
+.video-body p { margin: 0; }
+.video-card--empty { width: min(100%, 320px); box-shadow: none; border-style: dashed; }
+.video-card--empty .video-thumb { aspect-ratio: 16 / 9; }
+
+/* ---------- Forms ---------- */
+.notice {
+  background: var(--foam-raised);
+  border: var(--stroke-sticker) solid var(--ink);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-6);
+  margin-bottom: var(--space-8);
+}
+.notice > :last-child { margin-bottom: 0; }
+
+.form { display: grid; gap: var(--space-6); }
+.field { display: flex; flex-direction: column; gap: var(--space-2); }
+.field > label:not(.choice), .field > legend {
+  font-size: 13px; line-height: 16px; font-weight: 800;
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.hint { margin: 0; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.field-row { display: grid; gap: var(--space-4); }
+@media (min-width: 36rem) { .field-row--car { grid-template-columns: 7rem 1fr 1fr; } }
+.field-row .field > label { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: var(--space-2); }
+
+.input,
+input[type="text"], input[type="email"], input[type="tel"], input[type="number"],
+select, textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-3) var(--space-4);
+  font: 400 17px/24px var(--font-sans);
+  color: var(--ink);
+  background: var(--foam-raised);
+  border: var(--stroke-sticker) solid var(--ink);
+  border-radius: var(--radius-sm);
+  transition: box-shadow .15s, transform .15s;
+}
+textarea { min-height: 8rem; resize: vertical; }
+::placeholder { color: var(--ink-muted); }
+input:focus, select:focus, textarea:focus { box-shadow: var(--sticker-sm); transform: translateY(-2px); }
+[aria-invalid="true"] { border-color: var(--danger) !important; }
+
+/* Radios + checkboxes as chunky tap targets */
+.choice-row { display: grid; gap: var(--space-3); }
+@media (min-width: 30rem) { .choice-row { grid-template-columns: 1fr 1fr; } }
+.choice {
+  display: flex; align-items: flex-start; gap: var(--space-3);
+  min-height: 52px; padding: var(--space-3) var(--space-4);
+  background: var(--foam-raised);
+  border: var(--stroke-sticker) solid var(--ink);
+  border-radius: var(--radius-sm);
+  font-weight: 600; cursor: pointer;
+}
+.choice:has(input:checked) { background: var(--sky); box-shadow: var(--sticker-sm); }
+.choice input { width: 1.4rem; height: 1.4rem; margin: 1px 0 0; flex: none; accent-color: var(--ink); }
+
+.error { margin: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--danger); }
+.error:empty { display: none; }
+
+.form-status {
+  background: var(--foam-raised);
+  border: var(--stroke-sticker) solid var(--danger);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-6);
+  font-weight: 600;
+}
+.thank-you {
+  background: var(--foam-raised);
+  border: var(--stroke-sticker) solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--sticker);
+  padding: var(--space-8) var(--space-6);
+}
+
+/* Spam trap field: hidden from people, bots fill it in */
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* ---------- Prose pages (mission, privacy) ---------- */
+.prose h2 { font-size: clamp(26px, 6vw, 32px); margin-top: var(--space-12); }
+.prose h2:first-child { margin-top: 0; }
+.prose ul { padding-left: 1.25rem; }
+.prose li { margin-bottom: var(--space-2); }
+
+/* ---------- Footer: the only ink surface ---------- */
+.site-footer {
+  background: var(--ink); color: var(--foam);
+  padding-block: var(--space-12);
+}
+.site-footer a { color: var(--foam); }
+.site-footer a:hover { color: var(--sunshine); }
+.site-footer :focus-visible { outline-color: var(--sunshine); }
+.footer-mark { width: 200px; height: auto; margin-bottom: var(--space-6); }
+.footer-closer {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(22px, 5vw, 28px); line-height: 1.25;
+  max-width: 44rem; margin-bottom: var(--space-8);
+}
+.footer-links {
+  list-style: none; padding: 0; margin: 0 0 var(--space-6);
+  display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6);
+}
+.footer-links a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.footer-small { font-size: 13px; line-height: 18px; color: #CFCBE0; margin: 0; } /* 10:1 on ink */
+
+/* ---------- Motion (only when js/motion.js adds .motion to <html>) ---------- */
+/* Pop in with a short overshoot */
+.motion .pop:not(.is-in) { opacity: 0; }
+.motion .pop.is-in { animation: pop-in .3s cubic-bezier(.3,1.6,.6,1) backwards; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+/* The road draws itself, then each stop's number bounces once */
+.motion .journey::before { clip-path: inset(0 100% 0 0); }
+.motion .journey.is-in::before { clip-path: inset(0 0 0 0); transition: clip-path .9s ease-out; }
+@media (max-width: 47.99rem) {
+  .motion .journey::before { clip-path: inset(0 0 100% 0); }
+  .motion .journey.is-in::before { clip-path: inset(0 0 0 0); }
+}
+.motion .journey.is-in .stop-dot { animation: stop-bounce .5s cubic-bezier(.3,1.6,.6,1) both; }
+.motion .journey.is-in .stop:nth-child(2) .stop-dot { animation-delay: .15s; }
+.motion .journey.is-in .stop:nth-child(3) .stop-dot { animation-delay: .3s; }
+.motion .journey.is-in .stop:nth-child(4) .stop-dot { animation-delay: .45s; }
+.motion .journey.is-in .stop:nth-child(5) .stop-dot { animation-delay: .6s; }
+@keyframes stop-bounce { 0% { transform: translateY(0); } 40% { transform: translateY(-10px); } 100% { transform: translateY(0); } }
+
+/* ---------- Motion: off for people who ask for less ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .btn:hover, input:focus, select:focus, textarea:focus { transform: none; }
+}
