@@ -16,6 +16,26 @@ npm run preview    # build + run like Cloudflare does, at http://localhost:8788
 Cloudflare Pages, connected to this GitHub repo. Build command `npm run build`, output directory `dist`.
 Every push to `main` deploys.
 
+## Read nominations
+
+Nominations are saved in a private Cloudflare D1 database called `freedetailguy`. The website can't read them back.
+
+- **Easiest:** Cloudflare dashboard > Storage & Databases > D1 > `freedetailguy` > Console, then run
+  `SELECT * FROM nominations ORDER BY id DESC;`
+- **From the terminal:**
+  ```sh
+  npx wrangler d1 execute freedetailguy --remote --command "SELECT * FROM nominations ORDER BY id DESC"
+  ```
+- **Mark one** (`new`, `selected`, `done` or `declined`):
+  ```sh
+  npx wrangler d1 execute freedetailguy --remote --command "UPDATE nominations SET status = 'selected' WHERE id = 3"
+  ```
+
+Testing locally with `npm run preview` saves into a separate local copy, not the live one. Set it up once with
+`npx wrangler d1 execute freedetailguy --local --file db/schema.sql`.
+
+To pause nominations, set `NOMINATIONS_OPEN = false` at the top of `src/pages/Nominate.jsx` and push.
+
 ## Add an episode
 
 1. Put the photos (plates blurred!) in `public/images/episodes/`.

@@ -1,9 +1,11 @@
 // Rules for the nomination form. Each check returns an error message, or "" when it's fine.
-// The server (functions/api/nominate.js, next step) checks everything again and is the real gate.
-// Keep the limits here and there the same.
+// The server (functions/api/nominate.js) imports this same file and checks everything again:
+// the server is the real gate. Change a limit here and it changes in both places.
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const THIS_YEAR = new Date().getFullYear();
+// Worked out on each check (not once at load): on Cloudflare's servers the clock reads 1970
+// until a request comes in.
+export const maxYear = () => new Date().getFullYear() + 1;
 
 export const checks = {
   nominator_name(v) {
@@ -25,7 +27,7 @@ export const checks = {
   car_year(v) {
     const n = Number(v);
     if (!v) return "Please enter the car's year.";
-    if (!Number.isInteger(n) || n < 1950 || n > THIS_YEAR + 1) return `Please enter a year between 1950 and ${THIS_YEAR + 1}.`;
+    if (!/^\d{4}$/.test(v) || n < 1950 || n > maxYear()) return `Please enter a year between 1950 and ${maxYear()}.`;
     return "";
   },
   car_make(v) {
@@ -40,7 +42,7 @@ export const checks = {
   },
   condition(v) {
     const n = Number(v);
-    return v && Number.isInteger(n) && n >= 1 && n <= 10 ? "" : "Please choose a number from 1 to 10.";
+    return /^\d{1,2}$/.test(v) && n >= 1 && n <= 10 ? "" : "Please choose a number from 1 to 10.";
   },
   reason(v) {
     if (!v) return "Please tell me a little about why.";
@@ -48,15 +50,17 @@ export const checks = {
     if (v.length > 2000) return "Please keep it under 2,000 characters.";
     return "";
   },
+  dropoff_timing(v) {
+    // Optional
+    return v && v.length > 200 ? "Please keep it under 200 characters." : "";
+  },
   consent_filming(v) {
-    return v ? "" : "The car owner needs to agree to be filmed for a free detail.";
+    return v === true ? "" : "The car owner needs to agree to be filmed for a free detail.";
   },
   consent_privacy(v) {
-    return v ? "" : "Please confirm you've read the privacy note.";
+    return v === true ? "" : "Please confirm you've read the privacy note.";
   }
 };
-
-export const MAX_YEAR = THIS_YEAR + 1;
 
 // Check every field. Returns { fieldName: "message" } for the ones with problems.
 export function validateAll(data) {

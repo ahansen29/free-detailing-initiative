@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import Badge from "../components/Badge.jsx";
 import Journey from "../components/Journey.jsx";
-import { checks, validateAll, MAX_YEAR } from "../lib/nominationRules.js";
+import { checks, validateAll, maxYear } from "../lib/nominationRules.js";
 import { usePage } from "../lib/usePage.js";
 
-// PENDING: the server code that saves nominations isn't built yet. When it is (functions/api/nominate.js
-// + the D1 database), set NOMINATIONS_OPEN to true and the form shows up.
-const NOMINATIONS_OPEN = false;
+// Nominations are saved by functions/api/nominate.js into the D1 database.
+// Set to false to hide the form (for a break) and show "Nominations open soon" instead.
+const NOMINATIONS_OPEN = true;
 
 const EMPTY = {
   nominator_name: "", nominator_contact: "", relationship: "",
@@ -204,7 +204,7 @@ export default function Nominate() {
                   <div className="field">
                     <label htmlFor="car_year">Year</label>
                     <input {...field("car_year")} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4}
-                           placeholder={String(MAX_YEAR - 9)} enterKeyHint="next" required />
+                           placeholder={String(maxYear() - 9)} enterKeyHint="next" required />
                   </div>
                   <div className="field">
                     <label htmlFor="car_make">Make</label>

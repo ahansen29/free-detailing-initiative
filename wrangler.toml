@@ -4,3 +4,10 @@
 name = "freedetailguy"
 compatibility_date = "2026-11-01"
 pages_build_output_dir = "./dist"
+
+# The nominations database (Cloudflare D1). The site's server code reaches it as env.DB.
+# The id is not a secret: only this Cloudflare account can use it. Table: db/schema.sql.
+[[d1_databases]]
+binding = "DB"
+database_name = "freedetailguy"
+database_id = "786f4594-ce15-494c-9410-cc7274e3a393"
