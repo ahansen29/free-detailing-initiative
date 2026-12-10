@@ -35,7 +35,7 @@ as detailers (steady pay, benefits and a sense of purpose).
 ## Layout
 - `index.html` (repo root): the one HTML shell. `src/main.jsx` starts React; `src/App.jsx` lists every URL.
 - `src/pages/`: one file per page. `src/components/`: shared pieces (Layout = header, phone tab bar,
-  footer; Journey; BeforeAfter; VideoEmbed; EpisodeCards; Pop; Badge).
+  footer; Journey; BeforeAfter; VideoEmbed; EpisodeCards; Pop; Badge; Turnstile).
 - `src/lib/`: helpers (`site.js` social links, text-me number + journey stops, `episodes.js`, `nominationRules.js`).
 - `src/data/donations.json`: the public money report (total raised + every expense), shown by
   `DonationReport` on `/book` and `/support`. Field notes in `src/lib/donations.js`.

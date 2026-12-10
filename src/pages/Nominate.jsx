@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import Badge from "../components/Badge.jsx";
 import Journey from "../components/Journey.jsx";
+import Turnstile from "../components/Turnstile.jsx";
 import { checks, validateAll, maxYear } from "../lib/nominationRules.js";
 import { usePage } from "../lib/usePage.js";
 
@@ -33,6 +34,9 @@ export default function Nominate() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const thankYouRef = useRef(null);
+  const turnstileRef = useRef(null);
+  const [token, setToken] = useState("");       // from the Turnstile spam check
+  const [checkFailed, setCheckFailed] = useState(false); // spam check couldn't load
 
   useEffect(() => {
     if (sent) {
@@ -85,11 +89,20 @@ export default function Nominate() {
       return;
     }
 
+    // The spam check needs to finish first (usually a second or two, no clicking)
+    if (!token) {
+      setStatus(checkFailed
+        ? "The spam check didn't load. Please turn off any blocker for this site, refresh, and try again."
+        : "One moment: the spam check is still running. Please try again in a few seconds.");
+      return;
+    }
+
     setSending(true);
     try {
       const data = Object.fromEntries(
         Object.entries(values).map(([k, v]) => [k, typeof v === "string" ? v.trim() : v])
       );
+      data.turnstile_token = token;
       const res = await fetch("/api/nominate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -100,10 +113,13 @@ export default function Nominate() {
         setSent(true);
         return;
       }
+      // Each spam-check token works once, so get a fresh one before they try again
+      turnstileRef.current?.reset();
       // Server found field problems: show them under the right fields
       if (body.errors) setErrors(body.errors);
       setStatus(body.message || "Something went wrong. Please check the form and try again.");
     } catch {
+      turnstileRef.current?.reset();
       setStatus("Couldn't send right now. Please check your connection and try again.");
     } finally {
       setSending(false);
@@ -113,6 +129,7 @@ export default function Nominate() {
   function startOver() {
     setValues(EMPTY);
     setErrors({});
+    setToken("");
     setSent(false);
   }
 
@@ -280,7 +297,8 @@ export default function Nominate() {
                 <Error name="consent_privacy" errors={errors} />
               </div>
 
-              {/* Cloudflare Turnstile spam check goes here (later step) */}
+              {/* Cloudflare Turnstile spam check. Usually passes on its own, no clicking. */}
+              <Turnstile ref={turnstileRef} onToken={setToken} onLoadError={() => setCheckFailed(true)} />
 
               {status && <div className="form-status" role="alert">{status}</div>}
 

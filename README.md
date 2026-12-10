@@ -34,6 +34,14 @@ Nominations are saved in a private Cloudflare D1 database called `freedetailguy`
 Testing locally with `npm run preview` saves into a separate local copy, not the live one. Set it up once with
 `npx wrangler d1 execute freedetailguy --local --file db/schema.sql`.
 
+Spam check: Cloudflare Turnstile (dashboard > Turnstile > "freedetailguy nomination form"). The secret key is
+`TURNSTILE_SECRET_KEY` in the Pages project settings. For local testing, `.dev.vars` holds Cloudflare's test secret
+(always passes); it's git-ignored.
+
+New-nomination emails: sent through Resend ("New nomination #12", no personal details). Settings in the Pages
+project: `RESEND_API_KEY` (a send-only key named "freedetailguy site (send only)") and `NOTIFY_EMAIL`. Remove
+either one to turn emails off; nominations still save.
+
 To pause nominations, set `NOMINATIONS_OPEN = false` at the top of `src/pages/Nominate.jsx` and push.
 
 ## Add an episode

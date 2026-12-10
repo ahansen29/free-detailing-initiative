@@ -603,6 +603,9 @@ input:focus, select:focus, textarea:focus { box-shadow: var(--sticker-sm); trans
 }
 .counter { float: right; font-variant-numeric: tabular-nums; }
 
+/* Cloudflare Turnstile box: keeps its space so the button doesn't jump when it appears */
+.turnstile { min-height: 65px; }
+
 /* Spam trap field: hidden from people, bots fill it in */
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
