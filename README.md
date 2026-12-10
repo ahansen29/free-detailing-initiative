@@ -38,7 +38,8 @@ Spam check: Cloudflare Turnstile (dashboard > Turnstile > "freedetailguy nominat
 `TURNSTILE_SECRET_KEY` in the Pages project settings. For local testing, `.dev.vars` holds Cloudflare's test secret
 (always passes); it's git-ignored.
 
-New-nomination emails: sent through Resend ("New nomination #12", no personal details). Settings in the Pages
+New-nomination emails: every nomination is emailed to you as a card with all the answers, sent through Resend.
+If they gave an email address, hit Reply to write straight to them. Settings in the Pages
 project: `RESEND_API_KEY` (a send-only key named "freedetailguy site (send only)") and `NOTIFY_EMAIL`. Remove
 either one to turn emails off; nominations still save.
 

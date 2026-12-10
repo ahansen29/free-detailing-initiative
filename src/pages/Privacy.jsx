@@ -25,7 +25,8 @@ export default function Privacy() {
 
           <h2>Who sees it</h2>
           <p>Only me (Anthony). It's stored in a private database at Cloudflare, the company that
-          hosts this site. It is never public, never sold, and never shared for marketing.</p>
+          hosts this site, and a copy is emailed to my private inbox (sent through Resend, an email
+          service) so I don't miss it. It is never public, never sold, and never shared for marketing.</p>
 
           <h2>Filming and what goes on video</h2>
           <ul>

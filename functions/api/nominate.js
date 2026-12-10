@@ -13,9 +13,9 @@
 // TURNSTILE_SECRET_KEY is a secret in the Cloudflare Pages settings (and in .dev.vars locally).
 //
 // New-nomination email (optional): if RESEND_API_KEY and NOTIFY_EMAIL are set in the Pages settings,
-// Anthony gets a short email through Resend: "New nomination #12". It holds NO personal details
-// (no names, contact info or story), so nothing private sits in an inbox or at Resend.
-// If the email fails, the nomination is still saved.
+// Anthony gets every answer in one card-style email through Resend, sent only to his own inbox.
+// Everything typed is escaped before it goes into the email. If the email fails, the nomination
+// is still saved.
 
 import { validateAll } from "../../src/lib/nominationRules.js";
 
@@ -39,10 +39,87 @@ async function passedSpamCheck(token, secret, ip) {
   return outcome.success === true;
 }
 
-// Email Anthony that a nomination came in. Only the number, never what's in it.
-async function notify(env, id) {
+// ---------- New-nomination email ----------
+
+// Make typed text safe to put inside the email's HTML (so nobody can inject links or code)
+function esc(text) {
+  return String(text)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+// Colors from the design system (src/styles.css). Emails can't use the CSS file, so they're repeated here.
+const C = { foam: "#FBF1E4", card: "#FFFAF3", sunk: "#F1DFC8", ink: "#2B1622", muted: "#6B5160", coral: "#FF6A4D" };
+
+const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+// Build the email: one card with every answer. Returns { subject, html, text }.
+function buildEmail(id, d) {
+  const car = `${d.car_year} ${d.car_make} ${d.car_model}`;
+  const when = new Date().toLocaleString("en-US", {
+    timeZone: "America/Phoenix", dateStyle: "medium", timeStyle: "short"
+  });
+  const whose = d.relationship === "self" ? "Their own car" : "Someone else's car";
+
+  // Tap-to-call / tap-to-email link for the contact
+  const contactLink = isEmail(d.nominator_contact)
+    ? `mailto:${encodeURIComponent(d.nominator_contact)}`
+    : `tel:${d.nominator_contact.replace(/[^\d+]/g, "")}`;
+
+  // [label, value as safe HTML, value as plain text]
+  const rows = [
+    ["Nominated by", esc(d.nominator_name), d.nominator_name],
+    ["Contact", `<a href="${esc(contactLink)}" style="color:${C.ink};font-weight:700;">${esc(d.nominator_contact)}</a>`, d.nominator_contact],
+    ["Whose car", whose, whose],
+    ["Car", esc(car), car],
+    ["Condition", `${esc(d.condition)} / 10`, `${d.condition} / 10`],
+    ["Drop-off timing", esc(d.dropoff_timing || "Not given"), d.dropoff_timing || "Not given"],
+    ["Agreed to", "Filming and the privacy note", "Filming and the privacy note"],
+    ["Received", esc(when), when]
+  ];
+
+  const label = `font:700 11px/1.4 Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${C.muted};`;
+  const value = `font:16px/1.5 Arial,sans-serif;color:${C.ink};`;
+
+  const rowsHtml = rows.map(([l, v]) => `
+          <tr><td style="padding:10px 0;border-top:1px solid ${C.sunk};">
+            <div style="${label}">${l}</div>
+            <div style="${value}">${v}</div>
+          </td></tr>`).join("");
+
+  const html = `<!DOCTYPE html>
+<html><body style="margin:0;padding:24px 12px;background:${C.foam};">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;">
+    <tr><td style="background:${C.card};border:2px solid ${C.ink};border-radius:16px;padding:24px;box-shadow:4px 4px 0 ${C.ink};">
+      <span style="display:inline-block;background:${C.coral};color:${C.ink};border:2px solid ${C.ink};border-radius:999px;padding:4px 12px;font:800 12px/1.4 Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;">01 Nominate</span>
+      <h1 style="margin:16px 0 4px;font:800 26px/1.2 Arial,sans-serif;color:${C.ink};">New nomination #${id}</h1>
+      <p style="margin:0 0 12px;font:16px/1.5 Arial,sans-serif;color:${C.muted};">${esc(car)}</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rowsHtml}
+        <tr><td style="padding:10px 0;border-top:1px solid ${C.sunk};">
+          <div style="${label}">Their story</div>
+          <div style="${value}white-space:pre-wrap;background:${C.foam};border-radius:12px;padding:12px;margin-top:6px;">${esc(d.reason)}</div>
+        </td></tr>
+      </table>
+    </td></tr>
+    <tr><td style="padding:16px 8px;font:13px/1.5 Arial,sans-serif;color:${C.muted};">
+      Saved as #${id} in the freedetailguy database (status: new).
+      To mark it, run in the D1 console: UPDATE nominations SET status = 'selected' WHERE id = ${id};
+    </td></tr>
+  </table>
+</body></html>`;
+
+  const text = `New nomination #${id}\n\n` +
+    rows.map(([l, , t]) => `${l}: ${t}`).join("\n") +
+    `\n\nTheir story:\n${d.reason}\n`;
+
+  return { subject: `New nomination #${id}: ${car}`, html, text };
+}
+
+// Email Anthony the nomination. Goes only to NOTIFY_EMAIL (his own inbox).
+async function notify(env, id, data) {
   if (!env.RESEND_API_KEY || !env.NOTIFY_EMAIL) return; // not set up: skip quietly
   try {
+    const { subject, html, text } = buildEmail(id, data);
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -55,10 +132,11 @@ async function notify(env, id) {
         // With a custom domain later, change this to e.g. "Free Detail Guy <hello@mail.yourdomain.com>".
         from: "Free Detail Guy <onboarding@resend.dev>",
         to: [env.NOTIFY_EMAIL],
-        subject: `New nomination #${id}`,
-        text: `Nomination #${id} just came in on freedetailguy.pages.dev.\n\n` +
-          `Read it in the Cloudflare dashboard: Storage & Databases > D1 > freedetailguy > Console:\n` +
-          `SELECT * FROM nominations WHERE id = ${id};\n`
+        // If they gave an email, hitting Reply writes straight to them
+        ...(isEmail(data.nominator_contact) ? { reply_to: data.nominator_contact } : {}),
+        subject,
+        html,
+        text
       })
     });
     if (!res.ok) console.error("nominate: notification email failed, status", res.status);
@@ -151,7 +229,7 @@ export async function onRequest({ request, env, waitUntil }) {
     ).run();
 
     // Send the email in the background, so the person doesn't wait for it
-    waitUntil(notify(env, saved.meta.last_row_id));
+    waitUntil(notify(env, saved.meta.last_row_id, data));
 
     return reply(200, { ok: true });
   } catch (err) {
