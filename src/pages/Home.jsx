@@ -27,8 +27,8 @@ export default function Home() {
               For people around Phoenix who could use a little help. No catch. I film every one for TikTok and YouTube.
             </p>
             <div className="btn-row">
-              <Link className="btn" to="/gallery">Watch the videos</Link>
-              <Link className="btn btn--secondary" to="/nominate">Nominate a car</Link>
+              <Link className="btn" to="/nominate">Nominate a car</Link>
+              <Link className="btn btn--secondary" to="/gallery">Watch the videos</Link>
             </div>
           </div>
           {/* EDIT: replace this box with a photo of you in the garage with a shiny car. Put the photo in

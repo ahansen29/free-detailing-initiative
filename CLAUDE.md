@@ -123,6 +123,9 @@ https://claude.ai/artifact/5Uxo8ydmDYRAhNgyC2g62m). Its tokens are copied into t
   text on foam. `-soft` tints back sections and cards. Keep `sunset` for The Reveal only.
 - **Sticker style**: buttons, cards, inputs and badges get a 2px ink outline and a hard offset ink shadow
   (`--sticker`), rising on hover. No soft shadows, no gradients (except the marigold `.swipe` highlight).
+- **Shapes** (one meaning per shape): anything you tap (buttons, nav links, the tab-bar Nominate button) is a
+  rounded rectangle (`--radius-md`); cards use `--radius-lg`; inputs use `--radius-sm`; **pills are only for labels**
+  (stage badges, photo/video tags, road stops, number chips) and round icon-only buttons (play, slider, photo viewer).
 - Fonts (Google Fonts): **Bricolage Grotesque 800** for headlines (`--font-display`),
   **Figtree 400/600/800** for everything else (`--font-sans`). Labels are uppercase with open tracking.
 - Logo: the name is the logo (no symbol). `public/images/logo/wordmark-line.svg` in the header,

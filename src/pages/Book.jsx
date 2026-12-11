@@ -18,7 +18,7 @@ const RESEARCH = [
   },
   {
     big: "60",
-    text: "In a UCLA study of 60 working spouses, women who described their living spaces as cluttered had flatter daily patterns of cortisol, a stress hormone, and their low mood got worse as the day went on.",
+    text: "In a UCLA study of 60 working spouses, describing your living space as cluttered was linked to a flatter daily cortisol pattern (a stress hormone) and a low mood that got worse as the day went on. The link showed up in the wives.",
     source: "Saxbe & Repetti, Personality and Social Psychology Bulletin, 2010",
     href: "https://doi.org/10.1177/0146167209352864"
   },

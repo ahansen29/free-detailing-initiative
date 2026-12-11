@@ -47,10 +47,17 @@
   --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-24: 96px;
 
   /* Radius */
+  /* Shape rule (one meaning per shape, from the design system):
+     - radius-md   = anything you tap: buttons, nav links, the tab-bar Nominate button. Also photos/videos
+                     and small panels (notices, FAQ rows, money tiles).
+     - radius-lg   = cards (episode, story, video, plan, research, thank-you).
+     - radius-sm   = form inputs and checkbox/radio rows; the small tab-bar "you are here" chip.
+     - radius-pill = labels only, never a tappable text button: stage badges, photo/video tags,
+                     road stops, number chips, and round icon-only buttons (play, slider, photo viewer). */
   --radius-sm: 10px;   /* inputs */
-  --radius-md: 16px;   /* buttons, photos */
-  --radius-lg: 28px;   /* cards, panels */
-  --radius-pill: 999px;
+  --radius-md: 16px;   /* buttons, nav links, photos, small panels */
+  --radius-lg: 28px;   /* cards */
+  --radius-pill: 999px; /* badges, tags, road stops, round icon buttons */
 
   /* Sticker shadows: hard and offset, never blurred */
   --sticker-sm: 0 3px 0 0 var(--ink);
@@ -132,8 +139,9 @@ a:hover { color: var(--ink); }
 :focus-visible {
   outline: 3px solid var(--dusk-ink);
   outline-offset: 2px;
-  border-radius: 4px;
 }
+/* Plain text links get a slightly rounded ring; buttons, badges and cards keep their own shape */
+a:not([class]):focus-visible { border-radius: 4px; }
 
 /* Sunshine "swipe" highlight behind a key word in a headline */
 .swipe {
@@ -176,7 +184,7 @@ a:hover { color: var(--ink); }
   position: absolute; left: var(--space-4); top: -5rem; z-index: 10;
   background: var(--marigold); color: var(--ink);
   border: var(--stroke-sticker) solid var(--ink);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4); font-weight: 800;
 }
 .skip-link:focus { top: var(--space-4); }
@@ -209,7 +217,7 @@ a:hover { color: var(--ink); }
   display: inline-flex; align-items: center;
   min-height: var(--tap); padding: 0 var(--space-3);
   border: var(--stroke-sticker) solid transparent;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   color: var(--ink); text-decoration: none; font-weight: 800;
 }
 @media (hover: hover) { .nav-list a:hover { border-color: var(--ink); } }
@@ -865,7 +873,7 @@ html:has(.lightbox[open]) { overflow: hidden; }   /* the page behind doesn't scr
 }
 .tab-icon {
   width: 40px; height: 30px; padding: 4px 10px;
-  border: var(--stroke-sticker) solid transparent; border-radius: var(--radius-pill);
+  border: var(--stroke-sticker) solid transparent; border-radius: var(--radius-sm);
   fill: none; stroke: var(--ink); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round;
   transition: background-color .15s, transform .15s cubic-bezier(.3,1.6,.6,1);
 }
